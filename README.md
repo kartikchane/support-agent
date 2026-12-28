@@ -2,6 +2,8 @@
 
 Answers customers from a store's policies with sources, checks their orders, and requests refunds that a person must approve. "Nimbu Store", its customers and its policies are made up.
 
+**[Try the live demo](https://support-agent-7u0z.onrender.com)**: choose Sign in, then "Continue as Asha". It runs in free mode, without an LLM. The first visit can take about a minute, because the free server sleeps when nobody uses it.
+
 ![Demo in free mode: order cards, a refund request, and a blocked request for another customer's order](docs/demo.gif)
 
 - **Live steps:** a slip beside each reply shows which tool ran, which checks passed and how long it took.

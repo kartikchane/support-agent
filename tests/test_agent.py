@@ -168,6 +168,7 @@ def test_pin_guessing_is_limited(client):
 def test_pages_load(client):
     for path in ("/", "/admin", "/static/style.css", "/static/chat.js", "/static/staff.js", "/static/logo.svg"):
         assert client.get(path).status_code == 200
+    assert client.head("/").status_code == 200
 
 
 # Search with embeddings, and MCP

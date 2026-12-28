@@ -42,9 +42,9 @@ button:disabled { opacity:.55; cursor:default; }
 
 /* Shop front: a striped awning with the shop's board hanging from it */
 .awning { position:relative; z-index:2; height:62px; filter:drop-shadow(0 5px 0 var(--shade)); transform-origin:top; animation:unroll .6s cubic-bezier(.2,.8,.3,1.15) both; }
-.awning::before { content:""; display:block; height:100%;
+.awning::before { content:""; display:block; height:100%; clip-path:inset(0 0 1px);
   background:linear-gradient(rgb(0 0 0 / .14), #0000 45%), repeating-linear-gradient(90deg, var(--lemon) 0 48px, var(--cloth) 48px 96px);
-  mask:linear-gradient(#000 0 0) top/100% calc(100% - 23px) no-repeat, radial-gradient(24px at 50% 0, #000 97%, #0000) 0 100%/48px 24px repeat-x; }
+  mask:linear-gradient(#000 0 0) top/100% calc(100% - 22px) no-repeat, radial-gradient(24px at 50% 0, #000 97%, #0000) 0 100%/48px 24px repeat-x; }
 .awning.short { height:44px; }
 .bar { display:flex; flex-wrap:wrap; align-items:flex-start; gap:10px 16px; max-width:1160px; margin:0 auto; padding:0 20px; }
 .bar > :not(.sign) { margin-top:16px; }
@@ -106,8 +106,8 @@ button:disabled { opacity:.55; cursor:default; }
 .slot::after { content:""; position:absolute; inset:8px 10px auto; height:5px; border-radius:3px; background:#0c1f13; }
 .tear { overflow:hidden; margin-top:-9px; padding:0 0 4px; }
 .slip { position:relative; background:var(--paper); color:var(--paper-ink); padding:22px 18px 24px; font-size:.95rem; line-height:1.4; animation:feed .45s ease-out both;
-  --tooth:12px;
-  mask:linear-gradient(#000 0 0) top/100% calc(100% - var(--tooth)) no-repeat,
+  --tooth:12px; clip-path:inset(0 0 1px);
+  mask:linear-gradient(#000 0 0) top/100% calc(100% - var(--tooth) + 1px) no-repeat,
        conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom/calc(var(--tooth)*2) var(--tooth) repeat-x; }
 .slip.shaken { animation:shake .42s both; }
 .slip h2 { font-size:1.12rem; font-weight:700; padding-bottom:8px; border-bottom:2px solid var(--paper-ink); }

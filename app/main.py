@@ -115,7 +115,7 @@ def talk(message: str, customer_id: int | None, token: str) -> Iterator[dict]:
                     usage.input, usage.output, outcome, used_tools)
 
 
-@app.get("/")
+@app.api_route("/", methods=["GET", "HEAD"])  # hosting services check the site with HEAD
 def home():
     return FileResponse(STATIC / "index.html")
 
