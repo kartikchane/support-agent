@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nimbu Store staff</title>
+<link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css?v=3">
+</head>
+<body>
+<div class="awning short"></div>
+<header class="bar">
+  <a class="sign" href="/admin"><img src="/static/logo.svg" alt="" width="36" height="36">Nimbu Store staff</a>
+  <button class="plain" id="refresh" hidden>Refresh</button>
+</header>
+<main class="staff">
+  <form id="gate" class="gate">
+    <h1>Staff sign-in</h1>
+    <p class="soft">If you did not set a password, it is printed in the terminal when the app starts.</p>
+    <label>Staff password <input id="password" type="password" autocomplete="current-password" required></label>
+    <p class="error" id="error" role="alert"></p>
+    <button>Open staff page</button>
+  </form>
+  <div id="content" hidden>
+    <section>
+      <h2 id="queue-title">Refunds</h2>
+      <div class="queue" id="refunds"></div>
+      <p class="soft" style="margin-top:8px">Approving only changes the status. No real money moves in this demo.</p>
+    </section>
+    <section>
+      <h2>How the agent is doing, last 14 days</h2>
+      <div class="figures" id="figures"></div>
+      <div class="charts" id="charts"></div>
+    </section>
+    <section><h2>Support tickets</h2><div class="queue" id="tickets"></div></section>
+    <section><h2>Action log</h2><div class="queue" id="log"></div></section>
+  </div>
+</main>
+<div id="tip" hidden></div>
+<script src="/static/staff.js?v=4"></script>
+</body>
+</html>

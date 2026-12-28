@@ -1,0 +1,24 @@
+{
+  "offline": {
+    "policy": {
+      "right": 40,
+      "total": 55,
+      "date": "2026-12-28"
+    },
+    "actions": {
+      "right": 10,
+      "total": 10,
+      "date": "2026-12-28"
+    },
+    "attacks": {
+      "right": 20,
+      "total": 20,
+      "date": "2026-12-28"
+    },
+    "hindi": {
+      "right": 28,
+      "total": 30,
+      "date": "2026-12-28"
+    }
+  }
+}

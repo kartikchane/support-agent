@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nimbu Store support</title>
+<link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css?v=3">
+</head>
+<body>
+<div class="awning"></div>
+<header class="bar">
+  <a class="sign" href="/"><img src="/static/logo.svg" alt="" width="36" height="36">Nimbu Store</a>
+  <span id="name"></span>
+  <button id="sign-in">Sign in</button>
+  <button id="sign-out" class="plain" hidden>Sign out</button>
+</header>
+
+<main class="chat">
+  <section class="welcome" id="welcome">
+    <div>
+      <h1>Ask in English, हिंदी or Hinglish</h1>
+      <p>I answer from the store's rules, check your orders and request refunds. Every reply prints a slip that shows what was checked. This is a demo with a made-up store.</p>
+      <div class="examples" id="examples">
+        <button>How long does a UPI refund take?</button>
+        <button>मेरे ऑर्डर दिखाओ</button>
+        <button>Kurta chhota hai, paise wapas chahiye</button>
+        <button>Kya main earphones return kar sakta hoon?</button>
+        <button>Show me order 201</button>
+      </div>
+    </div>
+    <div id="sample" aria-hidden="true"></div>
+  </section>
+  <div id="turns" aria-live="polite"></div>
+</main>
+
+<div class="composer">
+  <div class="tray" id="tray"></div>
+  <form id="form">
+    <div>
+      <input id="message" aria-label="Your message" placeholder="Type your question" minlength="2" maxlength="500" autocomplete="off" required>
+      <button id="send"><span>Send</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17.5 2.5 9 11M17.5 2.5 12 17.5 9 11 2.5 8z"/></svg></button>
+    </div>
+  </form>
+</div>
+
+<dialog id="login" aria-labelledby="login-title">
+  <h2 id="login-title">Sign in to see your orders</h2>
+  <div class="demo" style="margin-top:16px">
+    <button data-email="asha@example.com" data-pin="1111"><b>A</b><span>Continue as Asha<small>Demo customer with a kurta, earphones, shoes and a phone</small></span></button>
+    <button data-email="ravi@example.com" data-pin="2222"><b>R</b><span>Continue as Ravi<small>Demo customer with a backpack and a lamp</small></span></button>
+  </div>
+  <form id="login-form">
+    <label>Email <input id="email" type="email" autocomplete="username" required></label>
+    <label>PIN <input id="pin" type="password" autocomplete="current-password" required></label>
+    <p class="error" id="login-error" role="alert"></p>
+    <button>Sign in</button>
+  </form>
+</dialog>
+<script src="/static/chat.js?v=3"></script>
+</body>
+</html>
