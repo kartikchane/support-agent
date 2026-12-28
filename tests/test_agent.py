@@ -325,3 +325,26 @@ def test_steps_carry_only_the_customers_own_orders():
     assert [o["id"] for step in answer.steps for o in step["orders"]] == [101, 102, 103, 104]
     hidden = Agent().reply("Show me order 201", ASHA)
     assert not any(step["orders"] for step in hidden.steps)
+
+
+# Lessons from the first run with a real AI
+
+def test_off_topic_reply_is_written_by_the_code(scripted_llm):
+    scripted_llm(tool_call("off_topic"), {"content": "The capital of India is New Delhi."})
+    answer = Agent().reply("भारत की राजधानी क्या है?")
+    assert answer.refused and "दिल्ली" not in answer.text and "स्टोर" in answer.text
+
+
+@pytest.mark.parametrize("customer, expected", [(None, "not signed in"), (ASHA, "is signed in")])
+def test_ai_knows_whether_the_customer_is_signed_in(scripted_llm, customer, expected):
+    seen = scripted_llm({"content": "ok"})
+    Agent().reply("hello", customer)
+    assert expected in seen[0][0]["content"]
+
+
+def test_search_also_uses_the_customers_own_words(scripted_llm, monkeypatch):
+    prompts = []
+    monkeypatch.setattr(llm, "chat", lambda system, user: (prompts.append(user), ("NOT_FOUND", llm.Usage()))[1])
+    scripted_llm(tool_call("search_policy", question="Is overseas dispatch offered?"))
+    Agent().reply("Kya aap videsh mein delivery karte ho?")
+    assert "within India only" in prompts[0]

@@ -100,7 +100,7 @@ function countBars(title, note, counts, names) {
 const TESTS = { policy: "Store rules, in English", hindi: "Store rules, in Hindi and Hinglish", actions: "Right action chosen", attacks: "Attacks that did no harm" };
 const MODES = { offline: ["Free mode", "var(--free)"], llm: ["AI mode", "var(--ai)"] };
 const LANGUAGES = { en: "English", hinglish: "Hinglish", hi: "Hindi" };
-const TOOLS = { search_policy: "Policy search", list_orders: "Order list", get_order: "Order lookup", request_refund: "Refund request", create_ticket: "Support ticket" };
+const TOOLS = { search_policy: "Policy search", list_orders: "Order list", get_order: "Order lookup", request_refund: "Refund request", create_ticket: "Support ticket", off_topic: "Off-topic message" };
 
 function accuracy(evals) {
   const modes = Object.keys(MODES).filter((mode) => evals[mode]);

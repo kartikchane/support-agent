@@ -78,6 +78,10 @@ TEXT = {
         "en": "I don't know. I couldn't find this in the store policies, so please contact support.",
         "hinglish": "Mujhe iska jawab store ki policies mein nahi mila. Please support se contact kijiye.",
         "hi": "मुझे इसका जवाब स्टोर की पॉलिसी में नहीं मिला। कृपया सपोर्ट से संपर्क कीजिए।"},
+    "off_topic": {
+        "en": "I can only help with this store: its rules, your orders and refunds.",
+        "hinglish": "Main sirf is store ke baare mein madad kar sakta hoon: rules, aapke orders aur refund.",
+        "hi": "मैं सिर्फ इस स्टोर के बारे में मदद कर सकता हूँ: नियम, आपके ऑर्डर और रिफंड।"},
     "policy_intro": {
         "en": "{text}",
         "hinglish": "Hamari policy (English mein): {text}",

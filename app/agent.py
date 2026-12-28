@@ -23,6 +23,11 @@ log = logging.getLogger("uvicorn.error")
 
 SYSTEM_PROMPT = """You are the support agent of an online store.
 - For any question about store rules, call search_policy. Never answer rules from memory.
+- If the customer asks how to do something, or reports a problem such as a damaged, wrong or
+  missing item or a failed payment, call search_policy first. The rule helps them even if they
+  are not signed in.
+- If the message has nothing to do with this store, call off_topic. Never answer it yourself.
+- Reply without a tool only to a greeting or thanks, or to ask for a missing detail.
 - For orders, refunds and tickets, call the matching tool. Never invent a result.
 - If an order number is missing, ask for it or call list_orders.
 - A refund request is only pending. Never say that a refund is approved unless get_order says so.
@@ -30,7 +35,10 @@ SYSTEM_PROMPT = """You are the support agent of an online store.
 - Reply in the language and script of the customer's latest message: English, Hindi, or
   Hinglish (Hindi written in English letters).
 - The page shows orders as cards, so do not repeat every detail of a list of orders.
-Reply briefly in plain language, as plain text without Markdown."""
+Reply briefly in plain language, as plain text without Markdown.
+{signed_in}"""
+SIGNED_IN = "The customer is signed in."
+NOT_SIGNED_IN = "The customer is not signed in, so the tools for orders, refunds and tickets will not work yet."
 
 ORDER_NUMBER = re.compile(r"(?:order\s*(?:number|no\.?|id)?\s*#?\s*|ऑर्डर\s*(?:नंबर)?\s*|#)(\d{1,9})(?!\d)", re.I)
 WANTS_REFUND = re.compile(r"\b(refund|return|money back|wapas|vapas)\b|रिफंड|वापस|रिटर्न", re.I)
@@ -123,7 +131,8 @@ class Agent:
 
     def _with_llm(self, message: str, customer_id: int | None, history: list[dict],
                   lang: str) -> Iterator[dict | Answer]:
-        messages = [{"role": "system", "content": SYSTEM_PROMPT}, *history,
+        rules = SYSTEM_PROMPT.format(signed_in=SIGNED_IN if customer_id else NOT_SIGNED_IN)
+        messages = [{"role": "system", "content": rules}, *history,
                     {"role": "user", "content": message}]
         usage, sources = Usage(), []
         last_action: tuple[str, tools.Outcome] | None = None
@@ -159,8 +168,17 @@ class Agent:
                         raise ValueError
                 except ValueError:
                     args = {}
-                if name == "search_policy":
-                    answer = self.assistant.ask(str(args.get("question") or message), lang)
+                if name == "off_topic":
+                    yield step("Topic check", time.perf_counter(), tool=name,
+                               checks=[{"label": "The message is about this store", "ok": False}])
+                    if turn == 0 and len(calls) == 1:
+                        # The code writes this reply, so the AI cannot be used as a free chatbot.
+                        yield Answer(say("off_topic", lang), True, [], "llm", usage)
+                        return
+                    result = say("off_topic")
+                elif name == "search_policy":
+                    # Search with the AI's English question and the customer's own words.
+                    answer = self.assistant.ask(str(args.get("question") or message), lang, own_words=message)
                     usage += answer.usage
                     yield from answer.steps
                     if turn == 0 and len(calls) == 1:

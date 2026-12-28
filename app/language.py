@@ -92,6 +92,11 @@ def detect(text: str) -> str:
     return "hinglish" if MARKERS & set(SPLIT.split(text.lower())) else "en"
 
 
+def search_words(text: str) -> str:
+    """What to look for in the English policies."""
+    return text if detect(text) == "en" else to_english(text)
+
+
 def to_english(text: str) -> str:
     text = " ".join(SPLIT.split(clean(text)))
     for phrase in sorted(PHRASES, key=len, reverse=True):

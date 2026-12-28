@@ -166,6 +166,8 @@ ORDER_ID = {"type": "integer", "description": "Order number, for example 101"}
 SCHEMAS = [
     _schema("search_policy", "Answer a question about store rules, delivery, payments, returns or warranty.",
             question={"type": "string", "description": "A complete question, translated into English"}),
+    _schema("off_topic", "Use when the message has nothing to do with this store, such as general "
+            "knowledge, the weather, writing tasks or advice on other topics."),
     _schema("list_orders", "List the signed-in customer's orders."),
     _schema("get_order", "Get one order's status.", order_id=ORDER_ID),
     _schema("request_refund", "Ask staff to approve a refund. Use only when the customer clearly asks for one.",

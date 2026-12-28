@@ -50,12 +50,12 @@ class SupportAssistant:
         self.retriever = retriever
         self.min_coverage = min_coverage
 
-    def ask(self, question: str, lang: str | None = None) -> Answer:
-        """`lang` is the language to reply in. By default, the language of the question."""
-        asked_in = language.detect(question)
-        lang = lang or asked_in
+    def ask(self, question: str, lang: str | None = None, own_words: str = "") -> Answer:
+        """`lang` is the language to reply in. By default, the language of the question.
+        `own_words` is what the customer typed, if the AI has reworded the question."""
+        lang = lang or language.detect(question)
         started = time.perf_counter()
-        hits = self.retriever.search(question if asked_in == "en" else language.to_english(question))
+        hits = self.retriever.search(" ".join(language.search_words(text) for text in (question, own_words)))
         if llm.is_configured():
             if not hits:
                 return self._refuse(lang, "llm", started)
