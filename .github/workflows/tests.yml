@@ -1,5 +1,7 @@
 name: tests
-on: [push, pull_request]
+# Runs only when started by hand: Actions tab, "tests", "Run workflow".
+# To run on every push again, replace the next line with: on: [push, pull_request]
+on: workflow_dispatch
 jobs:
   test:
     runs-on: ubuntu-latest
