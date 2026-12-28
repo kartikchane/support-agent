@@ -8,6 +8,7 @@ from app import llm
 from app.answer import SupportAssistant
 from app.main import app
 from app.retriever import Retriever, load_chunks, tokenize
+from evals import store
 from evals.run_eval import HERE, normalise
 
 client = TestClient(app)
@@ -174,3 +175,27 @@ def test_sources_are_numbered_in_the_order_shown(fake_llm):
     fake_llm("First [3]. Second [1].")
     answer = SupportAssistant().ask("How long does a UPI refund take?")
     assert answer.text == "First [2]. Second [1]." and len(answer.sources) == 2
+
+
+def test_evaluation_waits_for_the_limit_and_continues_after_a_stop(monkeypatch, tmp_path):
+    monkeypatch.setattr(store, "HERE", tmp_path)
+    monkeypatch.setattr(store.time, "sleep", lambda seconds: slept.append(seconds))
+    request, slept, script = httpx.Request("POST", "https://ai.example"), [], []
+
+    def post(path, body, models, hurry):
+        problem = script.pop(0)
+        if problem:
+            raise httpx.HTTPStatusError("429", request=request, response=httpx.Response(429, text=problem, request=request))
+        return {"answer": body["n"]}
+
+    monkeypatch.setattr(llm, "_post", post)
+    script[:] = ['{"quotaId": "PerMinute", "retryDelay": "34s"}', "", '{"quotaId": "PerDay"}']
+    ai = store.PatientAI("test")
+    assert ai("/chat", {"n": 1}, ["m"]) == {"answer": 1} and 35 in slept
+    with pytest.raises(httpx.HTTPStatusError) as caught:
+        ai("/chat", {"n": 2}, ["m"])
+    assert "today" in llm.explain(caught.value)[1]
+
+    again = store.PatientAI("test")
+    assert again("/chat", {"n": 1}, ["m"]) == {"answer": 1}  # kept, so nothing is asked again
+    assert not script

@@ -32,7 +32,7 @@ def main():
     load_dotenv()
     from app import db, language, llm
     from app.agent import Agent
-    from evals.store import save
+    from evals.store import progress, save
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--dev", action="store_true")
@@ -46,7 +46,8 @@ def main():
     with tempfile.TemporaryDirectory() as folder:
         os.environ["DB_PATH"] = str(Path(folder) / "eval.db")
         db.init()
-        for row in rows:
+        for number, row in enumerate(rows, 1):
+            progress(number, len(rows))
             answer = agent.reply(row["question"])
             right = is_right(row, answer)
             score[row["language"]][0] += right
@@ -75,4 +76,4 @@ def main():
 
 if __name__ == "__main__":
     from evals.store import run_patiently
-    run_patiently(main)
+    run_patiently(main, "hindi")

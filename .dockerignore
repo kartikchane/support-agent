@@ -6,3 +6,4 @@ __pycache__
 data/*.db
 LEARN.md
 RESUME.md
+evals/.progress_*.json

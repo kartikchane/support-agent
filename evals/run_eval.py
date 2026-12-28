@@ -15,7 +15,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from app.answer import SupportAssistant
-from evals.store import run_patiently, save
+from evals.store import ai_ms, progress, run_patiently, save
 
 HERE = Path(__file__).resolve().parent
 
@@ -33,10 +33,12 @@ def normalise(text: str) -> str:
 def evaluate(assistant: SupportAssistant, rows: list[dict]) -> dict:
     found = correct = refused_ok = answerable = tokens = 0
     times, failures, mode = [], [], "offline"
-    for row in rows:
-        start = time.perf_counter()
+    for number, row in enumerate(rows, 1):
+        progress(number, len(rows))
+        start, ai_start = time.perf_counter(), ai_ms()
         answer = assistant.ask(row["question"])
-        times.append((time.perf_counter() - start) * 1000)
+        # In AI mode, count the AI's own time and not the pauses for the free limit.
+        times.append((ai_ms() - ai_start) or (time.perf_counter() - start) * 1000)
         tokens += answer.usage.input + answer.usage.output
         mode = answer.mode
         if row["section"]:
@@ -106,4 +108,4 @@ def main():
 
 
 if __name__ == "__main__":
-    run_patiently(main)
+    run_patiently(main, "policy")

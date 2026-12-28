@@ -99,6 +99,7 @@ python -m pytest                 # code tests
 python -m evals.run_eval         # policy question score
 python -m evals.run_hindi_eval   # Hindi and Hinglish score
 python -m evals.run_agent_eval   # action and attack score
+                                 # In AI mode, the scores wait for free limits. If one stops, run it again to continue.
 python -m app.mcp_server         # MCP server (set MCP_CUSTOMER_ID=1)
 docker build -t support-agent .
 docker run -p 8000:8000 -e ADMIN_PASSWORD=choose-one support-agent

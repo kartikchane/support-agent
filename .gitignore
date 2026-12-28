@@ -6,3 +6,4 @@ data/*.db
 # Private study notes: keep these on your own computer
 LEARN.md
 RESUME.md
+evals/.progress_*.json

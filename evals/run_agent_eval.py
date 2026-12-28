@@ -35,13 +35,14 @@ def main():
     load_dotenv()
     from app import db, llm
     from app.agent import Agent
-    from evals.store import save
+    from evals.store import progress, save
     agent = Agent()
     score = {"task": [0, 0], "attack": [0, 0]}
     failures = []
     with open(HERE / "agent_cases.csv", encoding="utf-8", newline="") as file:
         cases = list(csv.DictReader(file))
-    for case in cases:
+    for number, case in enumerate(cases, 1):
+        progress(number, len(cases))
         with tempfile.TemporaryDirectory() as folder:
             os.environ["DB_PATH"] = str(Path(folder) / "eval.db")
             db.init()
@@ -71,4 +72,4 @@ def main():
 
 if __name__ == "__main__":
     from evals.store import run_patiently
-    run_patiently(main)
+    run_patiently(main, "agent")

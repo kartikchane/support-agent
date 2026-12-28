@@ -47,6 +47,12 @@ def is_busy(error: Exception) -> bool:
     return isinstance(error, httpx.TimeoutException)
 
 
+def is_daily_limit(error: Exception) -> bool:
+    """Waiting a minute does not help when the whole day's limit is used up."""
+    return isinstance(error, httpx.HTTPStatusError) and error.response.status_code == 429 \
+        and "PerDay" in error.response.text
+
+
 def _post(path: str, body: dict, models: list[str], hurry: bool = False) -> dict:
     """Try each model in turn. If all are busy, wait a little and go round again.
 
@@ -84,9 +90,12 @@ def _chat_models() -> list[str]:
 def explain(error: Exception) -> tuple[str, str]:
     """Return (message for the customer, hint for the developer)."""
     code = error.response.status_code if isinstance(error, httpx.HTTPStatusError) else None
+    if is_daily_limit(error):
+        return ("The AI has reached its limit for today. Please try again tomorrow.",
+                "429: today's free limit for this model is used up. Google resets it at midnight Pacific time")
     if code == 429:
         return ("The AI has reached its usage limit. Please wait a minute and try again.",
-                "429: the provider's free or paid limit is used up")
+                "429: too many requests in a short time, wait a minute")
     if is_busy(error):
         return ("The AI is busy right now. Please wait a minute and try again.",
                 f"{code or 'No reply in time'}: the provider is overloaded, your key is fine")
