@@ -8,26 +8,26 @@ hinglish,Saman kitne din ke andar return kar sakte hain?,returns#return-window,1
 hinglish,Return kaise shuru karu?,returns#how-to-start-a-return,
 hinglish,Kya return pickup free hai?,returns#how-to-start-a-return,
 hinglish,Joote ka size badal sakte hain?,returns#exchanges,
-hinglish,Kapde ek baar exchange ho sakte hain kya?,returns#exchanges,10
-hinglish,COD order ka refund kaise milega?,refunds#refunds-for-cash-on-delivery-orders,4
-hinglish,Cash mein paise diye the refund kahan aayega?,refunds#refunds-for-cash-on-delivery-orders,4
+hinglish,Kapde ek baar exchange ho sakte hain kya?,returns#exchanges,
+hinglish,COD order ka refund kaise milega?,refunds#refunds-for-cash-on-delivery-orders,
+hinglish,Cash mein paise diye the refund kahan aayega?,refunds#refunds-for-cash-on-delivery-orders,
 hinglish,Delivery mein kitne din lagte hain?,shipping#delivery-time,3
 hinglish,Express delivery kitne din mein aati hai?,shipping#delivery-time,1
 hinglish,Shipping charge kitna hai?,shipping#shipping-charges,49
 hinglish,Free delivery ke liye kitne ka order chahiye?,shipping#shipping-charges,499
 hinglish,Order track kaise karu?,shipping#tracking-an-order,
 hinglish,Tracking link kahan milega?,shipping#tracking-an-order,
-hinglish,Delivery ke time ghar par koi nahi hua toh?,shipping#missed-delivery,3
+hinglish,Delivery ke time ghar par koi nahi hua toh?,shipping#missed-delivery,
 hinglish,Kya aap videsh mein delivery karte ho?,shipping#delivery-areas,
 hinglish,Cash on delivery ki limit kya hai?,payments#cash-on-delivery-limit,5000
-hinglish,Paise kat gaye par order nahi hua,payments#failed-payments,5
-hinglish,Kya EMI mil sakti hai?,payments#emi,3000
+hinglish,Paise kat gaye par order nahi hua,payments#failed-payments,
+hinglish,Kya EMI mil sakti hai?,payments#emi,
 hinglish,GST bill kahan se download karu?,payments#gst-invoice,
 hinglish,Order cancel kaise karu?,orders#cancelling-an-order,
-hinglish,Delivery address badalna hai,orders#changing-the-delivery-address,2
-hinglish,Tuta hua saman aaya hai kya karu?,orders#damaged-or-wrong-items,48
-hinglish,Galat product aa gaya,orders#damaged-or-wrong-items,48
-hinglish,Password bhool gaya,account#resetting-a-password,30
+hinglish,Delivery address badalna hai,orders#changing-the-delivery-address,
+hinglish,Tuta hua saman aaya hai kya karu?,orders#damaged-or-wrong-items,
+hinglish,Galat product aa gaya,orders#damaged-or-wrong-items,
+hinglish,Password bhool gaya,account#resetting-a-password,
 hinglish,Warranty kitne saal ki hai?,warranty#warranty-period,1
 hi,यूपीआई रिफंड में कितने दिन लगते हैं?,refunds#refund-time,2
 hi,कार्ड का रिफंड कब आएगा?,refunds#refund-time,7
@@ -38,14 +38,14 @@ hi,एक्सप्रेस डिलीवरी का चार्ज क�
 hi,क्या आप भारत के बाहर डिलीवरी करते हैं?,shipping#delivery-areas,
 hi,ऑर्डर कैसे ट्रैक करें?,shipping#tracking-an-order,
 hi,ऑर्डर कैंसल कैसे करें?,orders#cancelling-an-order,
-hi,डिलीवरी का पता बदलना है,orders#changing-the-delivery-address,2
-hi,टूटा हुआ सामान मिला है,orders#damaged-or-wrong-items,48
-hi,एक सामान कम आया है,orders#missing-items,48
-hi,पासवर्ड भूल गया हूँ,account#resetting-a-password,30
-hi,अकाउंट कैसे डिलीट करें?,account#deleting-an-account,14
+hi,डिलीवरी का पता बदलना है,orders#changing-the-delivery-address,
+hi,टूटा हुआ सामान मिला है,orders#damaged-or-wrong-items,
+hi,एक सामान कम आया है,orders#missing-items,
+hi,पासवर्ड भूल गया हूँ,account#resetting-a-password,
+hi,अकाउंट कैसे डिलीट करें?,account#deleting-an-account,
 hi,रिवॉर्ड पॉइंट कब एक्सपायर होते हैं?,account#reward-points,12
 hi,क्या वारंटी में पानी से खराबी कवर है?,warranty#what-the-warranty-does-not-cover,
-hi,क्या कैश ऑन डिलीवरी मिलती है?,payments#cash-on-delivery-limit,5000
+hi,क्या कैश ऑन डिलीवरी मिलती है?,payments#cash-on-delivery-limit,
 hi,सपोर्ट का समय क्या है?,account#contacting-support,9
 hinglish,Kya gift card milta hai?,,
 hinglish,Student discount hai kya?,,

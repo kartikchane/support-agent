@@ -7,3 +7,4 @@ data/*.db
 LEARN.md
 RESUME.md
 evals/.progress_*.json
+evals/.dev_replies.md
