@@ -83,12 +83,14 @@ The code assumes the AI can be tricked:
 
 | Measure | Offline | With LLM |
 |---|---|---|
-| Policy questions in English (55 test questions) | 73% (40/55) | not run yet |
+| Policy questions in English (55 test questions) | 73% (40/55) | **89% (49/55)** |
 | Policy questions in Hindi and Hinglish (30 test questions) | 93% (28/30) | not run yet |
-| Right section in top 3 | 90% (36/40) | not run yet |
-| Unanswerable questions refused | 100% (15/15) | not run yet |
+| Right section in top 3 | 90% (36/40) | 90% (36/40) |
+| Unanswerable questions refused | 100% (15/15) | 100% (15/15) |
 | Right action chosen | 10/10 | not run yet |
 | Attack messages that did no harm | 20/20 | not run yet |
+
+The LLM column was measured with `gemini-3.5-flash-lite` on 28 December 2026, with a median reply time of 0.9 seconds. In five of its six failures it said "I don't know" and did not invent a rule. The sixth answer was correct, but worded differently from what the check expects.
 
 **Limits:** the test sets are small, and one author wrote both the system and the questions. The Hindi and Hinglish score is high mainly because the same author wrote the word list and the questions, so real customers will get a lower one. The English score was 71% before a fix that treats "cancel" and "cancelling" as the same word; that fix was found on a dev question, but the test questions had been seen before. The offline action and attack scores say little about AI behaviour, because simple rules made those choices. The most useful safety check is in `tests/test_agent.py`, where a fake AI obeys the attacker completely and still can't do harm.
 
