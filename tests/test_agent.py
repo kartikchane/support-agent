@@ -193,6 +193,13 @@ def test_hybrid_search_finds_meaning_without_shared_words(meaning):
     assert hits[0].chunk.id == "warranty#warranty-period"
 
 
+def test_joined_search_uses_both_rankings(meaning):
+    search = HybridRetriever(load_chunks())
+    search.use = ("words", "meaning")
+    ids = [hit.chunk.id for hit in search.search("guarantee: UPI refund time and warranty", k=5)]
+    assert "warranty#warranty-period" in ids and "refunds#refund-time" in ids
+
+
 def test_policies_are_embedded_only_once(meaning):
     HybridRetriever(load_chunks()).search("guarantee")
     HybridRetriever(load_chunks()).search("guarantee")  # as after a restart

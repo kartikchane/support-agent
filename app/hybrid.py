@@ -1,7 +1,9 @@
-"""Better search: BM25 (matches words) plus embeddings (match meaning).
+"""Better search: embeddings (match meaning), with BM25 (matches words) as the backup.
 
-Used only when EMBED_MODEL is set. The two rankings are joined with
-Reciprocal Rank Fusion: a section scores 1 / (60 + rank) in each list.
+Used only when EMBED_MODEL is set. Three choices were compared on the dev
+questions with evals/run_search_eval.py, and meaning alone was the best. Joining
+both is still possible, with Reciprocal Rank Fusion: a section scores
+1 / (60 + rank) in each list.
 """
 import hashlib
 import json
@@ -25,7 +27,7 @@ def cosine(a: list[float], b: list[float]) -> float:
 
 
 class HybridRetriever(Retriever):
-    use = ("words", "meaning")  # evals/run_search_eval.py compares the choices
+    use = ("meaning",)  # or ("words", "meaning") to join both
     vectors: list[list[float]] | None = None
 
     def load_vectors(self) -> None:

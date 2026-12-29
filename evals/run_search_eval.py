@@ -48,11 +48,11 @@ def main():
                 found = [h.chunk.id for h in search.combine(language.search_words(row["question"]), target)]
                 first += found[:1] == [row["section"]]
                 top += row["section"] in found
-                if len(use) == 2 and row["section"] not in found:
+                if use == HybridRetriever.use and row["section"] not in found:
                     missed.append(f"- {row['question']} (expected: {row['section']}, found: {', '.join(found)})")
             show = lambda n: f"{100 * n / len(rows):.0f}% ({n}/{len(rows)})"
             lines.append(f"| {title} | {label} | {show(first)} | {show(top)} |")
-    text = "\n".join([*lines, "", "## Missed by both together", "", *(missed or ["None."])]) + "\n"
+    text = "\n".join([*lines, "", "## Missed by the search that the app uses", "", *(missed or ["None."])]) + "\n"
     (HERE / f"search_results_{'test' if part else 'dev'}.md").write_text(text, encoding="utf-8")
     print(text)
 
