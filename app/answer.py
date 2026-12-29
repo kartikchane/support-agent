@@ -55,7 +55,8 @@ class SupportAssistant:
         `own_words` is what the customer typed, if the AI has reworded the question."""
         lang = lang or language.detect(question)
         started = time.perf_counter()
-        hits = self.retriever.search(" ".join(language.search_words(text) for text in (question, own_words)))
+        hits = self.retriever.search(" ".join(language.search_words(text) for text in (question, own_words)),
+                                     meaning=question)
         if llm.is_configured():
             if not hits:
                 return self._refuse(lang, "llm", started)

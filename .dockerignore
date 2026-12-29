@@ -8,3 +8,5 @@ LEARN.md
 RESUME.md
 evals/.progress_*.json
 evals/.dev_replies.md
+evals/.agent_replies.md
+data/.vectors.json

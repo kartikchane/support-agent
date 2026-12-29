@@ -23,7 +23,8 @@ class PatientAI:
     It leaves a gap between requests, waits when the free limit is reached, and
     keeps every reply in a file. After a stop, the same command continues from there.
     """
-    gap = 4.5  # seconds between requests, about 13 a minute
+    gap = 4.5        # seconds between chat requests, about 13 a minute
+    embed_gap = 1.0  # embeddings have a limit of their own, and a higher one
 
     def __init__(self, name: str):
         self.file = HERE / f".progress_{name}.json"
@@ -43,7 +44,8 @@ class PatientAI:
 
     def _ask(self, path: str, body: dict, models: list[str]) -> tuple[dict, float]:
         for attempt in range(1, 9):
-            time.sleep(max(0.0, self.last_call + self.gap - time.monotonic()))
+            gap = self.embed_gap if path == "/embeddings" else self.gap
+            time.sleep(max(0.0, self.last_call + gap - time.monotonic()))
             self.last_call = started = time.monotonic()
             try:
                 reply = self.post(path, body, models, hurry=True)  # one round, no backup model
@@ -96,5 +98,7 @@ def save(name: str, score: tuple[int, int]) -> None:
     entry = {"right": score[0], "total": score[1], "date": f"{date.today()}"}
     if mode == "llm":
         entry["model"] = os.environ["LLM_MODEL"]
+        if llm.embeddings_configured():
+            entry["search"] = os.environ["EMBED_MODEL"]
     results.setdefault(mode, {})[name] = entry
     RESULTS.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")

@@ -77,7 +77,8 @@ class Retriever:
         n = self.doc_freq[word]
         return math.log(1 + (len(self.chunks) - n + 0.5) / (n + 0.5))
 
-    def search(self, question: str, k: int = 3) -> list[Hit]:
+    def search(self, question: str, k: int = 3, meaning: str = "") -> list[Hit]:
+        """`meaning` is used only by HybridRetriever."""
         words = set(tokenize(question))
         total = sum(self.idf(w) for w in words)
         hits = []

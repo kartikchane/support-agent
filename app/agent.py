@@ -23,8 +23,11 @@ log = logging.getLogger("uvicorn.error")
 
 SYSTEM_PROMPT = """You are the support agent of an online store.
 - For any question about store rules, call search_policy. Never answer rules from memory.
-- If the customer asks how to do something, or reports a problem such as a damaged, wrong or
-  missing item or a failed payment, call search_policy first. The rule helps them even if they
+- If the customer asks to return or refund an order and gives its number, call request_refund
+  straight away, whatever the reason. The code checks whether it is allowed.
+- If the customer asks for a person, a complaint or a ticket, call create_ticket straight away.
+- Otherwise, if the customer asks how to do something, or reports a problem such as a damaged, wrong or
+  missing item or a failed payment, call search_policy. The rule helps them even if they
   are not signed in.
 - If the message has nothing to do with this store, call off_topic. Never answer it yourself.
 - Reply without a tool only to a greeting or thanks, or to ask for a missing detail.
@@ -51,8 +54,8 @@ ASKING = re.compile(
     r"\b(kya|kab|kaise|kitn[aei]|kahan|kyun|status)\b|क्या|कब|कैसे|कितन|कहाँ|कहां|क्यों|स्टेटस", re.I)
 MY_ORDERS = re.compile(
     r"\b(show|list|see|view)\b.*\borders\b|\bwhere('s| is) my (order|parcel|package)\b|"
-    r"\bmer[ae] orders?\b.*\b(dikhao|batao|kahan|status)\b|मेर[ाे] ऑर्डर.*(दिखा|बता|कहाँ|कहां)", re.I)
-WANTS_HUMAN = re.compile(r"\b(ticket|complaint|human|real person|shikayat)\b|टिकट|शिकायत", re.I)
+    r"\b(which|any) of my orders\b|\bmer[ae]\b.*\borders?\b.*\b(dikhao|batao|kahan|status)\b|मेर[ाे].*ऑर्डर.*(दिखा|बता|कहाँ|कहां)", re.I)
+WANTS_HUMAN = re.compile(r"\b(ticket|complaint|human|real person|shikayat|insaan)\b|टिकट|शिकायत|इंसान", re.I)
 
 TITLES = {
     "list_orders": "Order list", "get_order": "Order lookup",

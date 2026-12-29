@@ -5,7 +5,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from app import db, language, limits, llm, main, messages, metrics, tools
+from app import db, hybrid, language, limits, llm, main, messages, metrics, tools
 from app.agent import MAX_STEPS, Agent
 from app.hybrid import HybridRetriever
 from app.retriever import load_chunks
@@ -173,12 +173,45 @@ def test_pages_load(client):
 
 # Search with embeddings, and MCP
 
-def test_hybrid_search_finds_meaning_without_shared_words(monkeypatch):
-    def embed(texts):  # fake: anything about warranty points one way
+@pytest.fixture
+def meaning(monkeypatch, tmp_path):
+    """A fake embedding model: anything about warranty length points one way."""
+    asked = []
+
+    def embed(texts, hurry=False):
+        asked.append(texts)
         return [[1.0, 0.0] if "arranty period" in t or "guarantee" in t else [0.0, 1.0] for t in texts]
+
+    monkeypatch.setenv("EMBED_MODEL", "fake")
+    monkeypatch.setattr(hybrid, "SAVED", tmp_path / "vectors.json")
     monkeypatch.setattr(llm, "embed", embed)
+    return asked
+
+
+def test_hybrid_search_finds_meaning_without_shared_words(meaning):
     hits = HybridRetriever(load_chunks()).search("guarantee length")
     assert hits[0].chunk.id == "warranty#warranty-period"
+
+
+def test_policies_are_embedded_only_once(meaning):
+    HybridRetriever(load_chunks()).search("guarantee")
+    HybridRetriever(load_chunks()).search("guarantee")  # as after a restart
+    assert [len(texts) for texts in meaning] == [32, 1, 1]
+
+
+def test_search_falls_back_to_words_when_embeddings_fail(meaning, monkeypatch):
+    def fail(texts, hurry=False):
+        raise httpx.ReadTimeout("slow")
+    monkeypatch.setattr(llm, "embed", fail)
+    hits = HybridRetriever(load_chunks()).search("How long does a UPI refund take?")
+    assert hits[0].chunk.id == "refunds#refund-time"
+
+
+def test_model_that_merges_texts_is_refused(monkeypatch):
+    monkeypatch.setenv("EMBED_MODEL", "merging")
+    monkeypatch.setattr(llm, "_post", lambda *args: {"data": [{"index": 0, "embedding": [1.0]}]})
+    with pytest.raises(ValueError, match="one vector for each text"):
+        llm.embed(["one", "two"])
 
 
 def test_mcp_server_offers_tools_for_chosen_customer(monkeypatch):

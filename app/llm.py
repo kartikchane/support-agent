@@ -127,7 +127,13 @@ def chat(system: str, user: str) -> tuple[str, Usage]:
     return (message.get("content") or "").strip(), usage
 
 
-def embed(texts: list[str]) -> list[list[float]]:
+def embed(texts: list[str], hurry: bool = False) -> list[list[float]]:
     """Turn texts into vectors, where similar meanings are close together."""
-    data = _post("/embeddings", {"input": texts}, [os.environ["EMBED_MODEL"]])["data"]
-    return [row["embedding"] for row in sorted(data, key=lambda row: row["index"])]
+    vectors = []
+    for start in range(0, len(texts), 50):
+        batch = texts[start:start + 50]
+        data = _post("/embeddings", {"input": batch}, [os.environ["EMBED_MODEL"]], hurry)["data"]
+        if len(data) != len(batch):
+            raise ValueError("EMBED_MODEL must return one vector for each text. Try gemini-embedding-001.")
+        vectors += [row["embedding"] for row in sorted(data, key=lambda row: row.get("index") or 0)]
+    return vectors
