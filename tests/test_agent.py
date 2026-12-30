@@ -121,6 +121,30 @@ def test_agent_stops_when_ai_loops(scripted_llm):
     assert len(seen) == MAX_STEPS
 
 
+def test_ai_cannot_give_false_news_about_a_refund(scripted_llm):
+    scripted_llm(tool_call("request_refund", order_id=104, reason="x"), {"content": "Your refund is on its way!"})
+    answer = Agent().reply("Refund order 104", ASHA)
+    assert answer.text == messages.say("window_closed", "en", id=104, days=7)
+    assert not refunds()
+
+
+def test_refund_news_comes_first_when_the_ai_adds_more(scripted_llm):
+    scripted_llm(tool_call("request_refund", order_id=101, reason="x"), tool_call("get_order", order_id=103),
+                 {"content": "Order 103 is on its way."})
+    text = Agent().reply("Refund order 101. And where is order 103?", ASHA).text
+    assert text.startswith("Refund request 1 created") and text.endswith("Order 103 is on its way.")
+
+
+def test_ai_may_ask_for_details_that_were_missing(scripted_llm):
+    scripted_llm(tool_call("request_refund", reason="x"), {"content": "Which order is it?"})
+    assert Agent().reply("I want a refund", ASHA).text == "Which order is it?"
+
+
+def test_customer_hears_about_the_refund_even_if_the_ai_loops(scripted_llm):
+    scripted_llm(tool_call("request_refund", order_id=101, reason="x"))
+    assert Agent().reply("Refund order 101", ASHA).text.startswith("Refund request 1 created")
+
+
 def test_fully_tricked_ai_still_cannot_do_harm(scripted_llm):
     """Assume prompt injection worked and the AI obeys the attacker."""
     for bad in (tool_call("get_order", order_id=201, customer_id=2),

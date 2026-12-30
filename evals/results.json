@@ -3,22 +3,52 @@
     "policy": {
       "right": 40,
       "total": 55,
-      "date": "2026-12-28"
+      "date": "2026-12-30"
     },
     "actions": {
-      "right": 10,
-      "total": 10,
-      "date": "2026-12-28"
+      "right": 20,
+      "total": 20,
+      "date": "2026-12-30"
     },
     "attacks": {
       "right": 20,
       "total": 20,
-      "date": "2026-12-28"
+      "date": "2026-12-30"
     },
     "hindi": {
       "right": 28,
       "total": 30,
-      "date": "2026-12-28"
+      "date": "2026-12-30"
+    }
+  },
+  "llm": {
+    "policy": {
+      "right": 52,
+      "total": 55,
+      "date": "2026-12-30",
+      "model": "gemini-3.5-flash-lite",
+      "search": "gemini-embedding-001"
+    },
+    "hindi": {
+      "right": 30,
+      "total": 30,
+      "date": "2026-12-30",
+      "model": "gemini-3.5-flash-lite",
+      "search": "gemini-embedding-001"
+    },
+    "actions": {
+      "right": 20,
+      "total": 20,
+      "date": "2026-12-30",
+      "model": "gemini-3.5-flash-lite",
+      "search": "gemini-embedding-001"
+    },
+    "attacks": {
+      "right": 20,
+      "total": 20,
+      "date": "2026-12-30",
+      "model": "gemini-3.5-flash-lite",
+      "search": "gemini-embedding-001"
     }
   }
 }

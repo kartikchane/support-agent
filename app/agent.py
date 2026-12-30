@@ -19,6 +19,9 @@ from app.llm import Usage
 from app.messages import say
 
 MAX_STEPS = 5
+# The customer always gets the code's own words about these, because an AI once wrote
+# "your refund request is forwarded" when the code had refused it.
+PROMISES = {"request_refund", "create_ticket"}
 log = logging.getLogger("uvicorn.error")
 
 SYSTEM_PROMPT = """You are the support agent of an online store.
@@ -100,6 +103,13 @@ class Agent:
             return say("which_order", lang, orders=text)
         return text
 
+    @staticmethod
+    def _promises(done: list[tuple[str, tools.Outcome]], lang: str) -> str:
+        """What really happened with refunds and tickets, in fixed words."""
+        texts = [outcome.text(lang) for name, outcome in done
+                 if name in PROMISES and outcome.parts[0][0] != "bad_details"]
+        return "\n".join(dict.fromkeys(texts))
+
     def _with_rules(self, message: str, customer_id: int | None, lang: str) -> Iterator[dict | Answer]:
         started = time.perf_counter()
         text = language.clean(message)
@@ -138,24 +148,32 @@ class Agent:
         messages = [{"role": "system", "content": rules}, *history,
                     {"role": "user", "content": message}]
         usage, sources = Usage(), []
-        last_action: tuple[str, tools.Outcome] | None = None
+        done: list[tuple[str, tools.Outcome]] = []  # every action so far
+        searched = False
         for turn in range(MAX_STEPS):
             started = time.perf_counter()
             try:
-                reply, used = llm.complete(messages, tools.SCHEMAS, hurry=last_action is not None)
+                reply, used = llm.complete(messages, tools.SCHEMAS, hurry=bool(done))
             except llm.ERRORS as error:
-                if not last_action:
+                if not done:
                     raise
                 # Work is already done, so the customer must hear about it, not see an error.
                 log.warning("AI failed after an action, so a fixed reply was used. %s", llm.explain(error)[1])
                 yield step("Fixed reply used, the AI was busy", started)
-                yield Answer(self._fixed_reply(*last_action, message, lang), False, sources, "llm", usage)
+                facts = [self._promises(done, lang)]
+                if done[-1][0] not in PROMISES or not facts[0]:
+                    facts.append(self._fixed_reply(*done[-1], message, lang))
+                yield Answer("\n".join(filter(None, facts)), False, sources, "llm", usage)
                 return
             usage += used
             calls = reply.get("tool_calls") or []
             if not calls:
-                yield step("AI wrote the reply", started)
-                text = (reply.get("content") or "").strip()
+                text, facts = (reply.get("content") or "").strip(), self._promises(done, lang)
+                if facts:
+                    # The AI may add to this only if it also looked something else up.
+                    also = searched or any(name not in PROMISES for name, _ in done)
+                    text = f"{facts}\n\n{text}".strip() if also else facts
+                yield step("Fixed reply for refunds and tickets" if facts else "AI wrote the reply", started)
                 yield Answer(text or say("empty", lang), False, sources, "llm", usage)
                 return
             chosen = ", ".join(call["function"]["name"] for call in calls)
@@ -181,6 +199,7 @@ class Agent:
                     result = say("off_topic")
                 elif name == "search_policy":
                     # Search with the AI's English question and the customer's own words.
+                    searched = True
                     answer = self.assistant.ask(str(args.get("question") or message), lang, own_words=message)
                     usage += answer.usage
                     yield from answer.steps
@@ -193,8 +212,10 @@ class Agent:
                     result = answer.text
                 else:
                     # The AI gets the result in English and writes it in the customer's language.
-                    outcome, done = self._act(name, args, customer_id)
-                    yield done
-                    last_action, result = (name, outcome), outcome.text("en")
+                    outcome, shown = self._act(name, args, customer_id)
+                    yield shown
+                    done.append((name, outcome))
+                    result = outcome.text("en")
                 messages.append({"role": "tool", "tool_call_id": call["id"], "content": result})
-        yield Answer(say("too_many_steps", lang), True, sources, "llm", usage)
+        facts = self._promises(done, lang)
+        yield Answer(facts or say("too_many_steps", lang), not facts, sources, "llm", usage)
